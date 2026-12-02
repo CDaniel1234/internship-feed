@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "internship-feed/posting-feed.schema.json",
+  "title": "Daily Internship Posting Feed",
+  "description": "One file per day (postings/YYYY-MM-DD.json). Holds job postings only — never application status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "feed_date", "generated_at", "day_type", "postings"],
+  "properties": {
+    "schema_version": {
+      "description": "Bump when the format changes so the app knows how to read older files.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+$"
+    },
+    "feed_date": {
+      "description": "The day this feed is for (ISO 8601 date).",
+      "type": "string",
+      "format": "date"
+    },
+    "generated_at": {
+      "description": "When the file was created (ISO 8601 date-time with timezone).",
+      "type": "string",
+      "format": "date-time"
+    },
+    "day_type": {
+      "description": "A = best-aligned roles, B = stretch roles.",
+      "enum": ["A", "B"]
+    },
+    "postings": {
+      "type": "array",
+      "maxItems": 15,
+      "items": { "$ref": "#/$defs/posting" }
+    }
+  },
+
+  "$defs": {
+    "posting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "feed_id", "company", "title", "location", "term", "day_type", "lane",
+        "url", "platform", "first_seen", "last_seen", "verified", "warnings"
+      ],
+      "properties": {
+        "feed_id": {
+          "description": "Stable ID: company|title|location|term, lowercase, hyphens for spaces. Same job on any day = same ID.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\|[a-z0-9-]+\\|[a-z0-9-]+\\|[a-z0-9-]+$"
+        },
+        "company":  { "type": "string", "minLength": 1 },
+        "title":    { "type": "string", "minLength": 1 },
+        "location": {
+          "description": "City, ST — or 'Multiple' / 'Remote' / 'Unknown'.",
+          "type": "string", "minLength": 1
+        },
+        "term": {
+          "description": "e.g. 'Summer 2027', 'Spring 2027', 'Fall 2027'.",
+          "type": "string",
+          "pattern": "^(Spring|Summer|Fall|Winter) \\d{4}$"
+        },
+        "day_type": { "enum": ["A", "B"] },
+        "lane": {
+          "description": "Role category, used for filtering and later charts.",
+          "enum": [
+            "mep_electrical",
+            "commissioning",
+            "building_automation",
+            "power_energy",
+            "industrial_controls",
+            "project_engineering",
+            "embedded_hardware",
+            "software",
+            "utility_power_systems",
+            "applications_engineering",
+            "research"
+          ]
+        },
+        "url": {
+          "description": "Link to the application or posting page.",
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        "platform": {
+          "description": "Where the posting lives. Tells a future collector which API to use.",
+          "enum": [
+            "greenhouse", "lever", "workday", "icims", "jobvite", "rippling",
+            "handshake", "company_site", "job_board", "other"
+          ]
+        },
+        "first_seen": {
+          "description": "First day this ID appeared in any feed. Auto-skip counts 3 days from here.",
+          "type": "string", "format": "date"
+        },
+        "last_seen": {
+          "description": "Most recent day this ID was confirmed in a feed.",
+          "type": "string", "format": "date"
+        },
+        "verified": {
+          "description": "true only if the posting was confirmed open on last_seen.",
+          "type": "boolean"
+        },
+        "warnings": {
+          "description": "Anything that couldn't be confirmed or might block you. Empty array = no known issues.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "status_unconfirmed",
+              "deadline_unknown",
+              "location_unknown",
+              "login_required",
+              "requires_4yr_program",
+              "class_year_mismatch",
+              "major_mismatch",
+              "possibly_last_year",
+              "relocation_required",
+              "travel_required"
+            ]
+          }
+        },
+
+        "deadline": {
+          "description": "Application deadline if stated; null if not found.",
+          "type": ["string", "null"], "format": "date"
+        },
+        "work_mode": {
+          "enum": ["on_site", "hybrid", "remote", "unknown"]
+        },
+        "pay_range": {
+          "description": "null if not listed.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["min", "max", "currency", "unit"],
+              "properties": {
+                "min":      { "type": "number", "minimum": 0 },
+                "max":      { "type": "number", "minimum": 0 },
+                "currency": { "const": "USD" },
+                "unit":     { "enum": ["hour", "year"] }
+              }
+            }
+          ]
+        },
+        "eligible_years": {
+          "description": "Class years the posting says it accepts. Empty array = not stated.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["freshman", "sophomore", "junior", "senior", "graduate"] }
+        },
+        "majors_listed": {
+          "description": "Majors named in the posting, as written. Empty array = not stated.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "citizenship_required": {
+          "description": "true/false if stated; null if not mentioned.",
+          "type": ["boolean", "null"]
+        },
+        "cover_letter": {
+          "enum": ["required", "optional", "none", "unknown"]
+        },
+        "resume_version": {
+          "description": "Which of your resumes to send.",
+          "enum": ["mep", "software"]
+        },
+        "requirements_noted": {
+          "description": "Short notes on key requirements from the posting.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "description_summary": {
+          "description": "1–3 sentence summary for the detail panel (written fresh, not copied).",
+          "type": ["string", "null"],
+          "maxLength": 600
+        }
+      }
+    }
+  }
+}
