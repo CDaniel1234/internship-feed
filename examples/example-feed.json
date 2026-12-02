@@ -5,7 +5,7 @@
   "day_type": "A",
   "postings": [
     {
-      "id": "power-construction|project-engineer-intern|chicago-il|summer-2027",
+      "feed_id": "power-construction|project-engineer-intern|chicago-il|summer-2027",
       "company": "Power Construction",
       "title": "Project Engineer Intern",
       "location": "Chicago, IL",
@@ -30,7 +30,7 @@
       "description_summary": "Field-focused project engineering internship supporting document control, RFIs, submittals, and resolving drawing conflicts on Chicago construction projects."
     },
     {
-      "id": "dbhms|commissioning-engineer-intern|chicago-il|summer-2027",
+      "feed_id": "dbhms|commissioning-engineer-intern|chicago-il|summer-2027",
       "company": "dbHMS",
       "title": "Commissioning Engineer Intern",
       "location": "Chicago, IL",
