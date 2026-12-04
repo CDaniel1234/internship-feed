@@ -18,7 +18,7 @@ def format_posting(posting):
 def main():
     feed = load_feed("examples/example-feed.json")
 
-    print(f" Feed Date: {feed['feed_date']} | Day: {feed['day_type']} | {len(feed['postings'])} postings \n" )
+    print(f" Feed Date: {feed['feed_date']} | Day: {feed['day_type']} | {len(feed['postings'])} postings\n" )
 
     for posting in feed["postings"]:
         print(format_posting(posting))
